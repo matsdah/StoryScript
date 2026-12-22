@@ -2,10 +2,30 @@
 
 # StoryScript
 
-> **Trabajo Práctico Especial — Teoría de Lenguajes y Autómatas**  
-> Instituto Tecnológico de Buenos Aires (ITBA)
+A small language for writing **visual novels**, with a compiler that checks your story and a player that runs it.
 
-This repository contains a complete compiler and runtime system for a **visual-novel domain-specific language (DSL)**. The project is built with **Flex** (lexical analysis), **Bison** (syntactic analysis), **CMake** (build), and **Raylib** (interactive player). It demonstrates the full compiler pipeline: lexing → parsing → semantic analysis → code generation (JSON) → runtime execution.
+![The StoryScript player offering the reader three choices](docs/player.png)
+
+```story
+character "Aria" as aria color #FF5733;
+
+scene "Start" {
+    aria "The path splits here.";
+    choice {
+        "Take the safe path" { goto "Village"; }
+        "Enter the cave"     { goto "Cave"; }
+    }
+}
+
+scene "Village" { aria "A wise decision."; end; }
+scene "Cave"    { aria "Brave, but risky."; end; }
+```
+
+- **Write** branching stories with characters, choices, variables, conditions, images and sound.
+- **Compile** them with a Flex and Bison front end, plus semantic checks such as jumps to scenes that don't exist.
+- **Play** the resulting JSON in a player built with Raylib.
+
+Automata and Language Theory project at [ITBA](https://www.itba.edu.ar/) (Instituto Tecnológico de Buenos Aires).
 
 ---
 
@@ -507,6 +527,10 @@ You must append it to the `add_executable` list in `CMakeLists.txt`. New sources
 
 ---
 
+## Authors
+
+Mateo Andrioli, Antonio Valentinuzzi and [contributors](https://github.com/matsdah/StoryScript/graphs/contributors).
+
 ## License
 
-See `LICENSE.md`.
+[MIT](LICENSE.md). Based on [Flex-Bison-Compiler](https://github.com/Alpha-Theta-Gamma-Mu/Flex-Bison-Compiler) by Agustín Golmar.
