@@ -1,8 +1,8 @@
-[![✗](https://img.shields.io/badge/Release-v2.0.0-ffb600.svg?style=for-the-badge)](https://github.com/matsdah/TPE_TLA/releases)
+[![Release v2.0.0](https://img.shields.io/badge/Release-v2.0.0-ffb600.svg?style=for-the-badge)](https://github.com/matsdah/StoryScript/tags)
 
-[![✗](https://github.com/matsdah/TPE_TLA/actions/workflows/pipeline.yaml/badge.svg?branch=development)](https://github.com/matsdah/TPE_TLA/actions/workflows/pipeline.yaml)
+[![CI](https://github.com/matsdah/StoryScript/actions/workflows/pipeline.yaml/badge.svg?branch=development)](https://github.com/matsdah/StoryScript/actions/workflows/pipeline.yaml)
 
-# Flex-Bison-Compiler & Visual Novel Player
+# StoryScript
 
 > **Trabajo Práctico Especial — Teoría de Lenguajes y Autómatas**  
 > Instituto Tecnológico de Buenos Aires (ITBA)
