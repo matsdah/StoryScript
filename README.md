@@ -2,106 +2,106 @@
 
 # StoryScript
 
-A small language for writing **visual novels**, with a compiler that checks your story and a player that runs it.
+Un lenguaje para escribir **novelas visuales**, con un compilador que revisa tu historia y un reproductor que la ejecuta.
 
-![The StoryScript player offering the reader three choices](docs/player.png)
+![El reproductor de StoryScript ofrece tres opciones al lector](docs/player.png)
 
 ```story
 character "Aria" as aria color #FF5733;
 
-scene "Start" {
-    aria "The path splits here.";
+scene "Inicio" {
+    aria "El camino se divide.";
     choice {
-        "Take the safe path" { goto "Village"; }
-        "Enter the cave"     { goto "Cave"; }
+        "Ir por lo seguro"  { goto "Pueblo"; }
+        "Entrar a la cueva" { goto "Cueva"; }
     }
 }
 
-scene "Village" { aria "A wise decision."; end; }
-scene "Cave"    { aria "Brave, but risky."; end; }
+scene "Pueblo" { aria "Una sabia elección."; end; }
+scene "Cueva"  { aria "Valiente, pero arriesgado."; end; }
 ```
 
-- **Write** branching stories with characters, choices, variables, conditions, images and sound.
-- **Compile** them with a Flex and Bison front end, plus semantic checks such as jumps to scenes that don't exist.
-- **Play** the resulting JSON in a player built with Raylib.
+- **Escribí** historias con caminos alternativos, personajes, decisiones, variables, condiciones, imágenes y sonido.
+- **Compilalas** con Flex y Bison. El análisis semántico detecta errores como saltar a una escena que no existe.
+- **Jugalas** en un reproductor hecho con Raylib, que lee el JSON generado.
 
-Automata and Language Theory project at [ITBA](https://www.itba.edu.ar/) (Instituto Tecnológico de Buenos Aires).
-
----
-
-## Table of Contents
-
-- [Quick Start](#quick-start)
-- [DSL Language Reference](#dsl-language-reference)
-- [Project Architecture](#project-architecture)
-- [Build & Run](#build--run)
-- [Testing](#testing)
-- [JSON Output Schema](#json-output-schema)
-- [Docker Development Environment](#docker-development-environment)
-- [CI / CD](#ci--cd)
-- [Troubleshooting](#troubleshooting)
+Trabajo Práctico Especial de Teoría de Lenguajes y Autómatas, [ITBA](https://www.itba.edu.ar/) (Instituto Tecnológico de Buenos Aires).
 
 ---
 
-## Quick Start
+## Contenido
 
-Three commands to go from source to a playable visual novel:
+- [Inicio rápido](#inicio-rápido)
+- [Referencia del lenguaje](#referencia-del-lenguaje)
+- [Arquitectura del proyecto](#arquitectura-del-proyecto)
+- [Compilar y ejecutar](#compilar-y-ejecutar)
+- [Tests](#tests)
+- [Esquema del JSON de salida](#esquema-del-json-de-salida)
+- [Entorno de desarrollo con Docker](#entorno-de-desarrollo-con-docker)
+- [Integración continua](#integración-continua)
+- [Problemas frecuentes](#problemas-frecuentes)
+
+---
+
+## Inicio rápido
+
+Tres comandos para pasar del código a una novela visual jugable:
 
 ```bash
-# 1. Build the compiler and the Raylib player
+# 1. Compilar el compilador y el reproductor
 src/main/bash/build.sh
 
-# 2. Compile a story file to .build/story.json
+# 2. Compilar una historia a .build/story.json
 src/main/bash/run.sh examples/demo.story
 
-# 3. Play the compiled story
+# 3. Jugar la historia compilada
 src/main/bash/play.sh
 ```
 
-The `examples/demo.story` file exercises **every language construct** (actors, assets, scenes, dialogue, choices, conditions, arithmetic, goto, and multimedia commands).
+El archivo `examples/demo.story` usa **todas las construcciones del lenguaje**: personajes, recursos, escenas, diálogos, decisiones, condiciones, aritmética, `goto` y comandos multimedia.
 
 ---
 
-## DSL Language Reference
+## Referencia del lenguaje
 
-### Declarations
+### Declaraciones
 
-All declarations are global and must appear before scene blocks.
+Todas las declaraciones son globales y deben ir antes de las escenas.
 
-#### Actor (Character)
+#### Personaje
 
 ```story
-character "Display Name" as id color #RRGGBB;
+character "Nombre visible" as id color #RRGGBB;
 ```
 
-Example:
+Ejemplo:
 
 ```story
 character "Aria" as aria color #FF5733;
 ```
 
-#### Asset
+#### Recurso
 
 ```story
-asset id = "path/to/file";
+asset id = "ruta/al/archivo";
 ```
 
-Asset paths are **resolved relative to `.build/story.json`** (i.e., the `.build/` directory). To reference files at the repository root, prefix with `../`:
+Las rutas de los recursos son **relativas a `.build/story.json`**, es decir, a la carpeta `.build/`. Para usar archivos de la raíz del repositorio, anteponé `../`:
 
 ```story
 asset bg = "../src/test/assets/img/background.png";
 asset bgm = "../src/test/assets/audio/music.wav";
 ```
 
-#### Global State Variable
+#### Variable global
 
 ```story
-set id = expression;
-set id += expression;
-set id -= expression;
+set id = expresion;
+set id += expresion;
+set id -= expresion;
 ```
 
-Example:
+Ejemplo:
 
 ```story
 set score = 0;
@@ -109,33 +109,33 @@ set score += 10;
 set score -= 5;
 ```
 
-### Scenes
+### Escenas
 
-Scenes are the primary execution scope. The first scene declared is the entry point.
+La historia se ejecuta dentro de escenas. La primera que se declara es el punto de entrada.
 
 ```story
-scene "SceneName" {
-    // statements...
+scene "NombreDeEscena" {
+    // sentencias...
 }
 ```
 
-### Statements
+### Sentencias
 
-All executable statements live inside a `scene` block.
+Todas las sentencias ejecutables van dentro de un bloque `scene`.
 
-#### Dialogue
-
-```story
-actorId "Text to display.";
-```
-
-Example:
+#### Diálogo
 
 ```story
-aria "Welcome to the story.";
+idPersonaje "Texto a mostrar.";
 ```
 
-#### Show / Hide Graphics
+Ejemplo:
+
+```story
+aria "Te damos la bienvenida.";
+```
+
+#### Mostrar y ocultar imágenes
 
 ```story
 show background assetId;
@@ -144,7 +144,7 @@ hide background assetId;
 hide sprite assetId;
 ```
 
-Example:
+Ejemplo:
 
 ```story
 show background bg_forest;
@@ -152,7 +152,7 @@ show sprite char_hero;
 hide sprite char_hero;
 ```
 
-#### Play / Stop Audio
+#### Reproducir y detener audio
 
 ```story
 play music assetId;
@@ -161,7 +161,7 @@ stop music assetId;
 stop sound assetId;
 ```
 
-Example:
+Ejemplo:
 
 ```story
 play music bgm_theme;
@@ -170,30 +170,30 @@ stop sound sfx_click;
 stop music bgm_theme;
 ```
 
-#### Choice
+#### Decisión
 
 ```story
 choice {
-    "Option text" {
-        // statements for this branch
+    "Texto de la opción" {
+        // sentencias de esta rama
     }
-    "Another option" {
-        // statements for this branch
+    "Otra opción" {
+        // sentencias de esta rama
     }
 }
 ```
 
-Example:
+Ejemplo:
 
 ```story
 choice {
-    "Take the safe path" {
-        aria "A wise decision.";
-        goto "Safe_End";
+    "Ir por lo seguro" {
+        aria "Una sabia elección.";
+        goto "Final_Seguro";
     }
-    "Enter the cave" {
-        aria "Brave, but risky.";
-        goto "Dark_End";
+    "Entrar a la cueva" {
+        aria "Valiente, pero arriesgado.";
+        goto "Final_Oscuro";
     }
 }
 ```
@@ -201,28 +201,28 @@ choice {
 #### If / Else
 
 ```story
-if (expression operator expression) {
-    // then block
+if (expresion operador expresion) {
+    // si se cumple
 } else {
-    // else block (optional)
+    // si no se cumple (opcional)
 }
 ```
 
-Supported comparison operators: `<`, `<=`, `>`, `>=`, `==`, `!=`.
+Operadores de comparación: `<`, `<=`, `>`, `>=`, `==`, `!=`.
 
-Example:
+Ejemplo:
 
 ```story
 if (score > 5) {
-    aria "High score!";
+    aria "¡Gran puntaje!";
 } else {
-    aria "Keep trying.";
+    aria "A seguir intentando.";
 }
 ```
 
-#### Set (Local / Scene-level)
+#### Set (dentro de una escena)
 
-Same syntax as global `set`, but inside a scene block:
+Tiene la misma sintaxis que el `set` global, pero va dentro de una escena:
 
 ```story
 set lives -= 1;
@@ -231,168 +231,168 @@ set total = (points * 2) + bonus;
 
 #### Goto
 
-Unconditional jump to another scene:
+Salta a otra escena, sin condiciones:
 
 ```story
-goto "TargetScene";
+goto "EscenaDestino";
 ```
 
-The target scene must exist (verified by the semantic analyzer).
+La escena de destino tiene que existir; lo verifica el analizador semántico.
 
 #### End
 
-Terminates execution:
+Termina la ejecución:
 
 ```story
 end;
 ```
 
-### Expressions
+### Expresiones
 
-Expressions are integer-only and support:
+Las expresiones trabajan solo con enteros y admiten:
 
-- Integer literals: `42`, `0`, `-3`
-- Identifiers (variables): `score`, `bonus`
-- Parentheses for grouping: `(a + b) * 2`
-- Arithmetic operators (precedence: `* /` before `+ -`):
-  - `+` addition
-  - `-` subtraction
-  - `*` multiplication
-  - `/` division
+- Literales enteros: `42`, `0`, `-3`
+- Identificadores (variables): `score`, `bonus`
+- Paréntesis para agrupar: `(a + b) * 2`
+- Operadores aritméticos (`* /` tienen precedencia sobre `+ -`):
+  - `+` suma
+  - `-` resta
+  - `*` multiplicación
+  - `/` división
 
-Example:
+Ejemplo:
 
 ```story
 set result = (score + bonus) * 2 - 5;
 ```
 
-### Comments
+### Comentarios
 
 ```story
-// Single-line comment
+// Comentario de una línea
 
 /*
- * Multi-line comment
+ * Comentario de varias líneas
  */
 ```
 
-### Cross-File Loading (Advanced)
+### Cargar otros archivos (avanzado)
 
 ```story
-load "other_file.story";
+load "otro_archivo.story";
 ```
 
-The scanner pushes the loaded file onto the input stack. Its declarations and scenes are merged inline.
+El analizador léxico apila el archivo cargado como entrada e incorpora sus declaraciones y escenas en ese punto.
 
 ---
 
-## Project Architecture
+## Arquitectura del proyecto
 
-### Compiler Pipeline
+### Etapas del compilador
 
-| Phase | Tool / Module | Responsibility |
+| Etapa | Herramienta o módulo | Responsabilidad |
 |-------|---------------|----------------|
-| **Lexical Analysis** | Flex (`FlexPatterns.l`) | Tokenizes keywords, identifiers, strings, operators, colors, comments. Supports `load "file"` for cross-file inclusion. |
-| **Syntactic Analysis** | Bison (`BisonGrammar.y`) | Parses tokens into an AST. Uses push-parser, pure interface, and `%destructor` rules for memory safety. |
-| **Semantic Analysis** | `SemanticAnalyzer.c` | Validates: undeclared actors/assets/scenes, duplicate declarations, type mismatches, invalid goto targets. |
-| **Code Generation** | `Generator.c` | Walks the AST and emits `.build/story.json`. |
+| **Análisis léxico** | Flex (`FlexPatterns.l`) | Reconoce palabras clave, identificadores, cadenas, operadores, colores y comentarios. Admite `load "archivo"` para incluir otros archivos. |
+| **Análisis sintáctico** | Bison (`BisonGrammar.y`) | Arma el AST a partir de los tokens. Usa un push parser, interfaz pura y reglas `%destructor` para liberar memoria. |
+| **Análisis semántico** | `SemanticAnalyzer.c` | Detecta personajes, recursos o escenas sin declarar, declaraciones duplicadas, tipos incompatibles y destinos de `goto` inválidos. |
+| **Generación de código** | `Generator.c` | Recorre el AST y genera `.build/story.json`. |
 
-### Player Runtime
+### Reproductor
 
-| Module | File | Responsibility |
+| Módulo | Archivo | Responsabilidad |
 |--------|------|----------------|
-| **Entry Point** | `player/PlayerEntryPoint.c` | Raylib window/audio init, main render loop, input handling, critical teardown order. |
-| **Story Loader** | `player/runtime/StoryLoader.c` | Parses `story.json` into an in-memory runtime model (`Story`, `Scene`, `Statement`, etc.). |
-| **Expression Evaluator** | `player/runtime/ExpressionEvaluator.c` | Evaluates integer expressions and conditions against the runtime variable table. |
-| **Engine** | `player/runtime/Engine.c` | Drives the story via a context-stack state machine. Handles dialogue, choice, if/else, goto, set, and all media commands. |
-| **JSON Parser** | `player/vendor/cJSON.c` | Vendored MIT-licensed JSON parser (no external network dependency). |
+| **Punto de entrada** | `player/PlayerEntryPoint.c` | Inicia la ventana y el audio de Raylib, dibuja, atiende la entrada y cierra todo en el orden correcto. |
+| **Cargador** | `player/runtime/StoryLoader.c` | Convierte `story.json` en un modelo en memoria (`Story`, `Scene`, `Statement`, etc.). |
+| **Evaluador de expresiones** | `player/runtime/ExpressionEvaluator.c` | Evalúa expresiones enteras y condiciones con los valores actuales de las variables. |
+| **Motor** | `player/runtime/Engine.c` | Avanza la historia con una máquina de estados y una pila de contextos. Resuelve diálogos, decisiones, `if/else`, `goto`, `set` y los comandos multimedia. |
+| **Parser de JSON** | `player/vendor/cJSON.c` | Biblioteca con licencia MIT incluida en el repositorio, sin descargas externas. |
 
-### Key Directories
+### Carpetas principales
 
 ```
 src/main/c/
-  EntryPoint.c                    # Compiler entry point
+  EntryPoint.c                    # Punto de entrada del compilador
   frontend/
-    lexical-analysis/             # Flex scanner & actions
-    syntactic-analysis/           # Bison grammar & AST builders
-    semantic-analysis/            # Semantic validator
+    lexical-analysis/             # Scanner de Flex y sus acciones
+    syntactic-analysis/           # Gramática de Bison y construcción del AST
+    semantic-analysis/            # Validador semántico
   backend/
-    code-generation/              # JSON generator
+    code-generation/              # Generador de JSON
   player/
-    PlayerEntryPoint.c            # Raylib player entry point
+    PlayerEntryPoint.c            # Punto de entrada del reproductor
     runtime/
-      StoryLoader.c               # JSON → runtime model
-      ExpressionEvaluator.c       # Expression / condition evaluator
-      Engine.c                    # Story state machine
+      StoryLoader.c               # JSON → modelo en memoria
+      ExpressionEvaluator.c       # Evaluador de expresiones y condiciones
+      Engine.c                    # Máquina de estados de la historia
     vendor/
-      cJSON.c / cJSON.h           # Vendored JSON parser
+      cJSON.c / cJSON.h           # Parser de JSON incluido
 
 src/test/
-  c/accept/                       # Positive integration tests
-  c/reject/                       # Negative integration tests
-  assets/                         # Generated PNG/WAV test media
+  c/accept/                       # Tests de integración que deben compilar
+  c/reject/                       # Tests de integración que deben fallar
+  assets/                         # Imágenes y audios generados para los tests
 
 examples/
-  demo.story                      # Full-featured showcase story
+  demo.story                      # Historia de demostración completa
 ```
 
 ---
 
-## Build & Run
+## Compilar y ejecutar
 
-### Requirements
+### Requisitos
 
-- **Docker** (recommended for reproducible builds)
-- Or native: `gcc`, `g++`, `bison`, `flex`, `cmake`, `make`, `git`
-- **Linux / WSL / Docker** only (Raylib + GCC + AddressSanitizer)
+- **Docker** (recomendado, para compilar siempre en el mismo entorno)
+- O bien, sin Docker: `gcc`, `g++`, `bison`, `flex`, `cmake`, `make`, `git`
+- Solo funciona en **Linux, WSL o Docker** (Raylib, GCC y AddressSanitizer)
 
-### Build
+### Compilar el proyecto
 
 ```bash
-# Full clean build (deletes generated sources, regenerates them, compiles)
+# Compilación limpia: borra las fuentes generadas, las regenera y compila
 src/main/bash/build.sh
 ```
 
-- Always deletes `FlexScanner.*` and `BisonParser.*` before CMake.
-- CMake enforces **Bison before Flex** because Flex is invoked with `--bison-bridge --bison-locations`.
-- Raylib is fetched automatically via `FetchContent` (tag `5.5`) and linked to both binaries.
+- Siempre borra `FlexScanner.*` y `BisonParser.*` antes de llamar a CMake.
+- CMake ejecuta **Bison antes que Flex**, porque Flex se invoca con `--bison-bridge --bison-locations`.
+- Raylib se descarga sola con `FetchContent` (tag `5.5`) y se enlaza a los dos binarios.
 
-### Compile a Story
+### Compilar una historia
 
 ```bash
-src/main/bash/run.sh <program-file>
+src/main/bash/run.sh <archivo>
 ```
 
-This writes `.build/story.json` (overwritten each run).
+Genera `.build/story.json` y lo sobrescribe en cada ejecución.
 
-### Play a Story
+### Jugar una historia
 
 ```bash
 src/main/bash/play.sh [.build/story.json]
 ```
 
-- The script auto-detects headless environments. If `DISPLAY` is missing and `xvfb-run` is available, it wraps the player automatically.
-- Asset paths inside `story.json` are resolved relative to `.build/`.
+- El script detecta si no hay pantalla: cuando falta `DISPLAY` y `xvfb-run` está disponible, lo usa automáticamente.
+- Las rutas de los recursos en `story.json` son relativas a `.build/`.
 
 ---
 
-## Testing
+## Tests
 
-All tests are **integration tests** — no C unit-test framework is used.
+Todos son **tests de integración**; no se usa un framework de tests unitarios para C.
 
 ```bash
-# Run the full suite
+# Correr todos los tests
 src/main/bash/test.sh
 ```
 
-What the suite verifies:
+Qué verifican:
 
-- **Accept tests**: Positive language samples in `src/test/c/accept/` must compile and exit `0`.
-- **Reject tests**: Negative language samples in `src/test/c/reject/` must exit non-zero (semantic or syntactic errors).
-- **JSON generation**: After compiling `01-linear-scene`, `.build/story.json` must be non-empty.
-- **Player smoke-test**: Compiles `06-graphics` and runs the player under `xvfb-run` (when headless) to verify the binary does not crash.
+- **Casos válidos:** los programas de `src/test/c/accept/` deben compilar y terminar con `0`.
+- **Casos inválidos:** los programas de `src/test/c/reject/` deben terminar con un código distinto de cero, por errores sintácticos o semánticos.
+- **Generación de JSON:** después de compilar `01-linear-scene`, `.build/story.json` no puede quedar vacío.
+- **Prueba del reproductor:** compila `06-graphics` y abre el reproductor, con `xvfb-run` si no hay pantalla, para comprobar que no falle.
 
-### Running a Single Test Manually
+### Correr un solo test
 
 ```bash
 cat src/test/c/accept/01-linear-scene | .build/Flex-Bison-Compiler src/test/c/accept/01-linear-scene
@@ -400,9 +400,9 @@ cat src/test/c/accept/01-linear-scene | .build/Flex-Bison-Compiler src/test/c/ac
 
 ---
 
-## JSON Output Schema
+## Esquema del JSON de salida
 
-On successful compilation, `.build/story.json` follows this schema:
+Cuando la compilación termina bien, `.build/story.json` tiene esta forma:
 
 ```json
 {
@@ -438,99 +438,99 @@ On successful compilation, `.build/story.json` follows this schema:
 }
 ```
 
-### Expression Encoding
+### Codificación de expresiones
 
-| Kind | Fields |
+| Tipo | Campos |
 |------|--------|
-| integer | `{"kind":"integer","value":42}` |
-| identifier | `{"kind":"identifier","name":"score"}` |
-| binary | `{"kind":"binary","op":"+","left":{...},"right":{...}}` |
+| entero | `{"kind":"integer","value":42}` |
+| identificador | `{"kind":"identifier","name":"score"}` |
+| binaria | `{"kind":"binary","op":"+","left":{...},"right":{...}}` |
 
-### Condition Encoding
+### Codificación de condiciones
 
-| Kind | Fields |
+| Tipo | Campos |
 |------|--------|
-| comparison | `{"kind":"comparison","op":">","left":{...},"right":{...}}` |
+| comparación | `{"kind":"comparison","op":">","left":{...},"right":{...}}` |
 
 ---
 
-## Docker Development Environment
+## Entorno de desarrollo con Docker
 
 ```bash
-# Start an ephemeral dev container
+# Iniciar un contenedor temporal
 docker compose run --rm compiler
 
-# Inside the container, run build/test/play as usual
+# Dentro del contenedor, compilar y probar como siempre
 src/main/bash/build.sh
 src/main/bash/test.sh
 
-# Shutdown afterwards (outside the container)
+# Al terminar, fuera del contenedor
 docker compose down
 ```
 
-- Compose file: `compose.yaml`
-- Dockerfile: `src/main/docker/compiler/Dockerfile` (Ubuntu 24.04 + build tools + X11/OpenGL dev headers for Raylib)
-- Optional `.env` file is supported for `ENVIRONMENT`, `LOG_IGNORED_LEXEMES`, `LOGGING_LEVEL`.
+- Archivo de Compose: `compose.yaml`
+- Dockerfile: `src/main/docker/compiler/Dockerfile` (Ubuntu 24.04, herramientas de compilación y headers de X11 y OpenGL para Raylib)
+- Admite un archivo `.env` opcional para `ENVIRONMENT`, `LOG_IGNORED_LEXEMES` y `LOGGING_LEVEL`.
 
 ---
 
-## CI / CD
+## Integración continua
 
-GitHub Actions workflow: `.github/workflows/pipeline.yaml`
+Workflow de GitHub Actions: `.github/workflows/pipeline.yaml`
 
-Triggers on every `push` and on PR `closed` / `reopened`.
+Se ejecuta en cada `push` y cuando un pull request se cierra o se reabre.
 
-Steps:
+Pasos:
 
-1. Install dependencies: `bison cmake flex gcc g++ git make xvfb`
-2. Install X11 / OpenGL dev packages for Raylib
-3. Make bash scripts executable
-4. Run `build.sh`
-5. Run `test.sh`
-6. Run dedicated **Player test** step (headless smoke-test)
+1. Instala las dependencias: `bison cmake flex gcc g++ git make xvfb`
+2. Instala los paquetes de X11 y OpenGL que necesita Raylib
+3. Da permisos de ejecución a los scripts
+4. Corre `build.sh`
+5. Corre `test.sh`
+6. Prueba el reproductor sin pantalla, en un paso aparte (**Player test**)
 
 ---
 
-## Troubleshooting
+## Problemas frecuentes
 
-### "Story JSON not found"
+### «Story JSON not found»
 
-Run `src/main/bash/run.sh <story-file>` before `play.sh`. The compiler generates `.build/story.json`.
+Corré `src/main/bash/run.sh <archivo>` antes de `play.sh`. El compilador es el que genera `.build/story.json`.
 
-### "Cannot open asset file" / black screen / no audio
+### «Cannot open asset file», pantalla negra o sin audio
 
-Asset paths in `story.json` are resolved **relative to `.build/story.json`** (i.e., the `.build/` directory). If your assets are at the repository root, use `../` prefix:
+Las rutas de los recursos son **relativas a la carpeta `.build/`**. Si tus archivos están en la raíz del repositorio, anteponé `../`:
 
 ```story
 asset bg = "../src/test/assets/img/background.png";
 ```
 
-### Headless / CI / Docker: display or audio errors
+### Errores de pantalla o audio en Docker, CI o sin pantalla
 
-Raylib requires a display at runtime. In headless environments:
+Raylib necesita una pantalla para funcionar. Si no hay una:
 
-- `play.sh` **auto-detects** missing `DISPLAY` and wraps the player with `xvfb-run --auto-servernum`.
-- If running the player binary directly, use: `xvfb-run --auto-servernum ./.build/Flex-Bison-Player .build/story.json`
-- Audio may be unavailable in pure headless containers; the player guards against this and will not crash.
+- `play.sh` **detecta** que falta `DISPLAY` y usa `xvfb-run --auto-servernum`.
+- Si ejecutás el reproductor directamente, usá: `xvfb-run --auto-servernum ./.build/Flex-Bison-Player .build/story.json`
+- En contenedores sin placa de sonido puede no haber audio. El reproductor contempla ese caso.
 
-### AddressSanitizer leaks on exit
+### AddressSanitizer informa fugas al salir
 
-Player teardown order is critical. `Engine_destroy` **must** run before `CloseAudioDevice()` and `CloseWindow()`, or AddressSanitizer reports leaks. This is already handled correctly in `PlayerEntryPoint.c` — do not reorder calls.
+El orden de cierre importa: `Engine_destroy` **debe** ejecutarse antes que `CloseAudioDevice()` y `CloseWindow()`. `PlayerEntryPoint.c` ya lo respeta, así que no cambies el orden de esas llamadas.
 
-### "Clock skew detected" warnings during build
+### Advertencias «Clock skew detected» al compilar
 
-Harmless Docker/WSL filesystem timing artifact. Safe to ignore.
+Se deben a diferencias de hora en el sistema de archivos de Docker o WSL. Se pueden ignorar.
 
-### Adding a new `.c` file
+### Agregar un archivo `.c`
 
-You must append it to the `add_executable` list in `CMakeLists.txt`. New sources are **not** auto-discovered. The compiler and player have separate `add_executable` blocks.
+Hay que sumarlo a la lista `add_executable` de `CMakeLists.txt`, porque las fuentes nuevas **no** se detectan solas. El compilador y el reproductor tienen bloques separados.
 
 ---
 
-## Authors
+## Autores
 
-Mateo Andrioli, Antonio Valentinuzzi and [contributors](https://github.com/matsdah/StoryScript/graphs/contributors).
+Mateo Andrioli, Antonio Valentinuzzi y [colaboradores](https://github.com/matsdah/StoryScript/graphs/contributors).
 
-## License
+## Licencia
 
-[MIT](LICENSE.md). Based on [Flex-Bison-Compiler](https://github.com/Alpha-Theta-Gamma-Mu/Flex-Bison-Compiler) by Agustín Golmar.
+[MIT](LICENSE.md). Basado en [Flex-Bison-Compiler](https://github.com/Alpha-Theta-Gamma-Mu/Flex-Bison-Compiler), de Agustín Golmar.
