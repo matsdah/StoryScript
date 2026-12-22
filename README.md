@@ -5,7 +5,7 @@
 # Flex-Bison-Compiler & Visual Novel Player
 
 > **Trabajo Práctico Especial — Teoría de Lenguajes y Autómatas**  
-> Universidad Tecnológica Nacional (UTN) — Facultad Regional Buenos Aires
+> Instituto Tecnológico de Buenos Aires (ITBA)
 
 This repository contains a complete compiler and runtime system for a **visual-novel domain-specific language (DSL)**. The project is built with **Flex** (lexical analysis), **Bison** (syntactic analysis), **CMake** (build), and **Raylib** (interactive player). It demonstrates the full compiler pipeline: lexing → parsing → semantic analysis → code generation (JSON) → runtime execution.
 
